@@ -14,6 +14,10 @@ pub const BACKOFF_MULTIPLIER_DEFAULT: f64 = 2.0;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ClickhouseConfig {
+    /// Database host scheme
+    /// e.g. http or https
+    pub scheme: String,
+
     /// Database host
     pub host: String,
 
@@ -45,6 +49,7 @@ pub struct ClickhouseConfig {
 impl Default for ClickhouseConfig {
     fn default() -> Self {
         Self {
+            scheme: "http".to_string(),
             host: "localhost".to_string(),
             port: PORT_DEFAULT,
             database: "default".to_string(),
@@ -59,6 +64,7 @@ impl Default for ClickhouseConfig {
 
 impl ClickhouseConfig {
     pub fn new(
+        scheme: String,
         host: String,
         port: u16,
         database: String,
@@ -69,6 +75,7 @@ impl ClickhouseConfig {
         max_connections: u32,
     ) -> Self {
         Self {
+            scheme,
             host,
             port,
             database,
@@ -81,15 +88,15 @@ impl ClickhouseConfig {
     }
 
     pub fn connection_url(&self) -> Url {
-        let url_str = format!("https://{}:{}", self.host, self.port,);
+        let url_str = format!("{}://{}:{}", self.scheme, self.host, self.port,);
 
         Url::parse(&url_str).expect("Failed to parse Clickhouse URL")
     }
 
     pub fn authenticated_connection_url(&self) -> Url {
         let url_str = format!(
-            "https://{}:{}@{}:{}",
-            self.username, self.password, self.host, self.port,
+            "{}://{}:{}@{}:{}",
+            self.scheme, self.username, self.password, self.host, self.port,
         );
 
         Url::parse(&url_str).expect("Failed to parse authenticated Clickhouse URL")
