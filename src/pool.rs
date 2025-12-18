@@ -172,6 +172,7 @@ impl ClickhouseConnectionManager {
             .with_url(url)
             .with_user(&self.config.username)
             .with_password(&self.config.password)
+            .with_database(&self.config.database)
             .with_option("async_insert", "1")
             .with_option("wait_for_async_insert", "1");
 
